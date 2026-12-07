@@ -289,10 +289,48 @@
   .nav svg{width:24px;height:24px}
   .nav button.on::after{content:"";position:absolute;top:-11px;width:50px;height:4px;border-radius:0 0 8px 8px;background:var(--purple)}
   .nav.hide{display:none}
+
+  /* ===== view switcher + technical flow diagram ===== */
+  .switcher{display:flex;justify-content:center;gap:8px;padding:22px 16px 0;flex-wrap:wrap}
+  .switcher .sw{background:#141418;border:1px solid #26262e;color:var(--tx2);font-family:'Space Grotesk';font-weight:600;font-size:14px;padding:11px 20px;border-radius:30px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .switcher .sw.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 8px 20px -8px var(--purple)}
+  #diagram{display:none;max-width:1060px;margin:0 auto;padding:26px 20px 80px}
+  #diagram.show{display:block}
+  .dg-h{text-align:center;margin:6px 0 8px;font-size:27px;font-weight:700}
+  .dg-sub{text-align:center;color:var(--tx2);font-size:14.5px;max-width:640px;margin:0 auto 32px;line-height:1.6}
+  .dg-sub b{color:var(--mint)}
+  .dg-card{background:#0e0e12;border:1px solid #23232b;border-radius:22px;padding:26px;margin-bottom:24px}
+  .dg-card>.ct{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3);font-weight:700;margin-bottom:22px;text-align:center}
+  .ryze-box{border:2px solid var(--purple);border-radius:24px;padding:48px 22px 22px;position:relative;background:radial-gradient(120% 120% at 50% 0%,rgba(148,19,241,.13),transparent 62%)}
+  .box-tag{position:absolute;top:-14px;left:24px;background:var(--purple);color:#fff;font-weight:700;font-size:12.5px;padding:6px 15px;border-radius:20px}
+  .box-tag.mint{background:var(--mint);color:#06281f}
+  .shikho-box{border:2px solid var(--mint);border-radius:18px;padding:42px 16px 20px;position:relative;margin:4px 0 2px;background:rgba(0,255,178,.05)}
+  .mini-steps{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .mini-steps span{background:#17171c;border:1px solid #2a2a31;border-radius:12px;padding:10px 15px;font-size:13.5px;font-weight:600}
+  .mini-steps .ar{color:var(--tx3);font-size:16px}
+  .chips{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .chip2{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tx2);background:#141418;border:1px solid #26262e;border-radius:20px;padding:8px 14px}
+  .chip2 b{color:#fff}
+  .stay{text-align:center;color:var(--mint);font-weight:600;font-size:13.5px;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .ext{display:flex;gap:16px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .ext-box{flex:1;min-width:230px;background:#141418;border:1px dashed #3a3a46;border-radius:14px;padding:15px 16px;text-align:center}
+  .ext-box .n{font-weight:700;font-size:14px}
+  .ext-box .d{font-size:12px;color:var(--tx3);margin-top:4px}
+  .ext-note{width:100%;text-align:center;color:var(--tx3);font-size:11.5px;margin-top:8px;font-style:italic}
+  .seqwrap{overflow-x:auto}
+  .seqwrap svg{width:100%;min-width:760px;height:auto;display:block}
+  .legend{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:12px;color:var(--tx2)}
+  .legend span{display:flex;align-items:center;gap:7px}
+  .legend i{width:24px;height:0;border-top:2px solid #8a8a93}
+  .legend i.ret{border-top:2px dashed #8a8a93}
 </style>
 </head>
 <body>
-<div class="stage">
+<div class="switcher">
+  <button class="sw on" id="sw-proto" onclick="showView('proto')">📱 Interactive prototype</button>
+  <button class="sw" id="sw-flow" onclick="showView('flow')">🗺️ Technical flow</button>
+</div>
+<div class="stage" id="stage">
 <div class="app">
 
   <!-- ========== RYZE APP HOME (landing) ========== -->
@@ -553,6 +591,50 @@
 <aside class="spec" id="spec"></aside>
 </div>
 
+<section id="diagram">
+  <h2 class="dg-h">User comes to RYZE — and never leaves</h2>
+  <p class="dg-sub">Shikho runs as a <b>mini-program inside the RYZE app</b>. One identity (RYZE number / SSO), one wallet (RYZE Pay). The learner browses, enrolls and pays without ever leaving RYZE — exactly like the bKash integration, re-pointed to RYZE.</p>
+
+  <div class="dg-card">
+    <div class="ct">① Where things live — the user stays inside RYZE</div>
+    <div class="ryze-box">
+      <div class="box-tag">RYZE Super-App</div>
+      <div class="shikho-box">
+        <div class="box-tag mint">Shikho mini-program · in-app WebView</div>
+        <div class="mini-steps">
+          <span>🔐 SSO login</span><span class="ar">→</span>
+          <span>📚 Browse courses</span><span class="ar">→</span>
+          <span>🎓 Enrol</span><span class="ar">→</span>
+          <span>💳 RYZE Pay</span><span class="ar">→</span>
+          <span>▶️ Learn</span>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip2">👤 <b>User</b> — stays in RYZE the whole journey</span>
+        <span class="chip2">🔑 One login · <b>MSISDN SSO</b></span>
+        <span class="chip2">💳 One checkout · <b>RYZE Pay</b></span>
+      </div>
+      <div class="stay">✅ No app switch · no second login · no external redirect</div>
+    </div>
+    <div class="ext">
+      <div class="ext-box"><div class="n">Shikho Backend · GraphQL</div><div class="d">courses, pricing, orders, enrollment</div></div>
+      <div class="ext-box"><div class="n">RYZE Payment Gateway</div><div class="d">charges MSISDN balance / recharge</div></div>
+      <div class="ext-note">dashed = server-to-server calls — invisible to the user, who stays in the RYZE WebView</div>
+    </div>
+  </div>
+
+  <div class="dg-card">
+    <div class="ct">② How it happens — request / API sequence</div>
+    <div class="seqwrap" id="seqwrap"></div>
+    <div class="legend">
+      <span><i></i> request / action</span>
+      <span><i class="ret"></i> response / callback</span>
+      <span>● numbered = order of calls</span>
+    </div>
+  </div>
+</section>
+</div>
+
 <script>
   const all = document.querySelectorAll('.screen');
   const rnav = document.getElementById('rnav');
@@ -660,6 +742,61 @@
   function go(id, reset){ if(reset) history=['home']; else history.push(id); render(id); }
   function tab(id){ history=[id]; render(id); }
   function back(){ history.pop(); render(history[history.length-1]||'ryzehome'); }
+
+  function showView(v){
+    document.getElementById('stage').style.display = v==='flow' ? 'none' : 'flex';
+    document.getElementById('diagram').classList.toggle('show', v==='flow');
+    document.getElementById('sw-proto').classList.toggle('on', v==='proto');
+    document.getElementById('sw-flow').classList.toggle('on', v==='flow');
+    if(v==='flow'){ buildSeq(); window.scrollTo(0,0); }
+  }
+
+  function buildSeq(){
+    const W=1000;
+    const A=[
+      {k:'user',n:'User',x:85,c:'#d6d6dd'},
+      {k:'ryze',n:'RYZE App',x:290,c:'#9413F1'},
+      {k:'web',n:'Shikho WebView',x:500,c:'#00FFB2'},
+      {k:'api',n:'Shikho API',x:715,c:'#c79bf5'},
+      {k:'pay',n:'RYZE Pay',x:925,c:'#FE9F45'}
+    ];
+    const X=Object.fromEntries(A.map(a=>[a.k,a.x])), CL=Object.fromEntries(A.map(a=>[a.k,a.c]));
+    const M=[
+      {f:'user',t:'ryze',l:'Opens RYZE → taps the “shikho” card'},
+      {f:'ryze',t:'web',l:'Open mini-program (WebView) + signed JWT'},
+      {f:'web',t:'api',l:'POST /api/ryze/exchange — verify JWT'},
+      {f:'api',t:'web',l:'Session + partner=ryze cookie (SSO)',r:1},
+      {f:'user',t:'web',l:'Browse courses → pick pack → enrol'},
+      {f:'web',t:'api',l:'createOrder → orderId'},
+      {f:'web',t:'pay',l:'initiateRyzePayment'},
+      {f:'pay',t:'pay',l:'Charge MSISDN balance / recharge',s:1},
+      {f:'pay',t:'api',l:'Payment callback: PAID',r:1},
+      {f:'api',t:'web',l:'confirmEnrollment ✓ + send SMS',r:1},
+      {f:'web',t:'user',l:'Course unlocked — still inside RYZE',hi:1}
+    ];
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const arrow=(x2,y,c,dir)=>{const b=x2-dir*9;return `<path d="M${b} ${y-5} L${x2} ${y} L${b} ${y+5} Z" fill="${c}"/>`;};
+    const label=(t,x,y,anchor,hi)=>{const w=Math.min(t.length*6.7+14,320);let rx=x,tx=x+7;if(anchor==='middle'){rx=x-w/2;tx=x;}else if(anchor==='end'){rx=x-w;tx=x-7;}return `<rect x="${rx}" y="${y-14}" width="${w}" height="20" rx="5" fill="#0e0e12"/><text x="${tx}" y="${y}" fill="${hi?'#00FFB2':'#d8d8e0'}" font-size="11.5" text-anchor="${anchor}">${esc(t)}</text>`;};
+    const dot=(x,y,n,c)=>`<circle cx="${x}" cy="${y}" r="9" fill="${c}"/><text x="${x}" y="${y+4}" fill="#0b0b0e" font-size="11" font-weight="700" text-anchor="middle">${n}</text>`;
+    const top=60, gap=58, startY=top+48, H=startY+M.length*gap+14;
+    let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Space Grotesk,sans-serif">`;
+    A.forEach(a=>{
+      s+=`<line x1="${a.x}" y1="${top}" x2="${a.x}" y2="${H-10}" stroke="#26262e" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+      s+=`<rect x="${a.x-74}" y="16" width="148" height="34" rx="9" fill="#15151a" stroke="${a.c}" stroke-width="1.5"/>`;
+      s+=`<circle cx="${a.x-56}" cy="33" r="4" fill="${a.c}"/>`;
+      s+=`<text x="${a.x+8}" y="38" fill="#fff" font-size="13" font-weight="600" text-anchor="middle">${a.n}</text>`;
+    });
+    M.forEach((m,i)=>{
+      const y=startY+i*gap, c=CL[m.f];
+      if(m.s){const x=X[m.f];
+        s+=`<path d="M${x} ${y} h48 v22 h-48" fill="none" stroke="${c}" stroke-width="2"/>`;
+        s+=arrow(x,y+22,c,-1)+label(m.l,x-14,y+6,'end')+dot(x,y,i+1,c);return;}
+      const x1=X[m.f], x2=X[m.t], dir=x2>x1?1:-1, dash=m.r?'stroke-dasharray="6 5"':'';
+      s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="2" ${dash}/>`;
+      s+=arrow(x2,y,c,dir)+label(m.l,(x1+x2)/2,y-10,'middle',m.hi)+dot(x1,y,i+1,c);
+    });
+    document.getElementById('seqwrap').innerHTML=s+`</svg>`;
+  }
 
   render('ryzehome');
 </script>
