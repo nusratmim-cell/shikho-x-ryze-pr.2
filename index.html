@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Shikho × RYZE — Course Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --purple:#9413F1; --purple-d:#6E0CB8; --purple-l:#A94BF5;
+    --mint:#00FFB2; --pink:#E0218A; --orange:#FE9F45;
+    --bg:#000; --card:#17161b; --card2:#201f26; --row:#2a2930;
+    --line:#2a2a31; --tx:#fff; --tx2:#c7c7d0; --tx3:#8e8e99;
+    --grad:linear-gradient(135deg,#E0218A 0%,#9413F1 55%,#6E0CB8 100%);
+    --grad-pack:linear-gradient(135deg,#F63463 0%,#9413F1 52%,#327598 100%);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Noto Sans Bengali','Space Grotesk',system-ui,sans-serif;
+    background:radial-gradient(130% 80% at 50% -10%,#140a24,#09090b 60%);color:var(--tx);min-height:100vh}
+  .stage{display:flex;gap:30px;align-items:flex-start;justify-content:center;flex-wrap:wrap;padding:30px 20px 60px}
+  .app{position:relative;width:430px;max-width:100%;background:var(--bg);height:900px;overflow:hidden;border-radius:38px;flex:0 0 auto;
+    box-shadow:0 30px 80px -20px rgba(148,19,241,.45),0 0 0 10px #0e0e12,0 0 0 11px #26262c}
+
+  /* ===== API / direction spec panel ===== */
+  .spec{width:460px;max-width:100%;background:#0e0e12;border:1px solid #23232b;border-radius:22px;
+    padding:22px 22px 26px;font-family:'Space Grotesk',sans-serif;position:sticky;top:24px}
+  .spec .shd{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .spec .shd img{height:17px}
+  .spec .shd .x{color:var(--tx3)}
+  .spec .shd .sk{font-weight:700;font-size:17px}.spec .shd .sk b{color:var(--mint)}
+  .spec .lead{color:var(--tx3);font-size:12.5px;margin:0 0 18px;line-height:1.5}
+  .sp-step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .sp-step .num{width:30px;height:30px;border-radius:9px;background:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto}
+  .sp-step .nm{font-weight:700;font-size:16px}
+  .sp-step .sc{margin-left:auto;font-size:10.5px;color:var(--tx3);background:#1a1a20;border:1px solid #28283010;padding:4px 9px;border-radius:20px}
+  .sp-block{margin-bottom:14px}
+  .sp-block .lb{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .sp-block .tx{font-size:13.5px;line-height:1.5;color:var(--tx2)}
+  .sp-block .tx b{color:#fff;font-weight:600}
+  .api{display:flex;align-items:flex-start;gap:9px;background:#15151a;border:1px solid #24242c;border-radius:11px;padding:10px 11px;margin-bottom:8px;font-family:'Space Grotesk',monospace}
+  .api .m{font-size:10px;font-weight:700;border-radius:5px;padding:3px 6px;flex:0 0 auto;margin-top:1px}
+  .api .m.GET{background:#06241d;color:#00FFB2}
+  .api .m.POST{background:#241046;color:#c79bf5}
+  .api .m.SDK{background:#2a2110;color:#FFB020}
+  .api .d .p{font-size:12.5px;font-weight:600;color:#fff;word-break:break-all;line-height:1.35}
+  .api .d .c{font-size:11.5px;color:var(--tx3);margin-top:3px;line-height:1.4}
+  .bk{display:flex;gap:9px;align-items:flex-start;background:linear-gradient(135deg,#1a1033,#120a22);
+    border:1px solid #34204f;border-radius:12px;padding:11px 12px;margin-top:4px}
+  .bk .ic{font-size:14px;margin-top:1px}
+  .bk .t{font-size:12px;color:#d9c7f5;line-height:1.5}
+  .bk .t b{color:var(--mint)}
+  .spec .hint{margin-top:16px;font-size:11.5px;color:var(--tx3);text-align:center;border-top:1px solid #1e1e26;padding-top:14px}
+  @media(max-width:920px){ .spec{position:static;top:auto} }
+  .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 16px 96px;display:none;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block}
+  .screen.active.center{display:flex;flex-direction:column}
+  .screen.flow{padding-bottom:28px}
+  .wmimg{height:20px;display:block}
+  .wm-white{filter:brightness(0) invert(1)}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 4px;font-size:14px;font-weight:600}
+  .status .right{display:flex;gap:7px;align-items:center}
+  .batt{background:#00C853;color:#000;font-size:11px;font-weight:700;border-radius:4px;padding:1px 5px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-family:inherit;
+    font-weight:700;font-size:17px;cursor:pointer;background:var(--purple);color:#fff;box-shadow:0 10px 24px -10px var(--purple)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:#fff;box-shadow:none}
+  .shikho{font-family:'Space Grotesk';font-weight:700;font-size:22px;color:#fff;letter-spacing:-.5px}
+  .shikho b{color:var(--mint)}
+  .backbar{display:flex;align-items:center;gap:14px;padding:6px 0 12px}
+  .backbar .b{width:40px;height:40px;border-radius:50%;background:#1b1b20;display:flex;align-items:center;justify-content:center;border:none;color:#fff}
+  .backbar h1{font-size:19px;margin:0;font-weight:700;flex:1}
+
+  /* ===== RYZE APP home / tabs ===== */
+  .topbar{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+  .avatar{width:46px;height:46px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 50% 35%,#b06bf2,#4a1182 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--purple)}
+  .avatar img{width:30px;height:30px;object-fit:contain}
+  .hello{font-size:19px;font-weight:600;flex:1}
+  .circle-btn{width:46px;height:46px;border-radius:50%;background:#1b1b20;display:flex;align-items:center;justify-content:center;border:none;color:#fff}
+  .join{border:none;cursor:pointer;background:var(--purple);color:#fff;font-family:inherit;font-weight:600;font-size:16px;height:46px;border-radius:30px;padding:0 20px;display:flex;align-items:center;gap:8px}
+  .row2{display:flex;gap:12px;margin-bottom:18px}
+  .tile{flex:1;border-radius:22px;padding:18px;min-height:210px;position:relative;overflow:hidden}
+  .tile.sim{background:linear-gradient(165deg,#3a1261,#140a24 90%)}
+  .tile.ai{background:linear-gradient(160deg,#2a0f52,#160a2b);border:1.5px solid var(--mint);box-shadow:0 0 22px -6px rgba(0,255,178,.5) inset,0 0 18px -8px rgba(0,255,178,.4)}
+  .tile .wmbig{height:30px;margin-bottom:12px}
+  .tile h3{margin:0;font-size:26px;line-height:1.05;font-weight:700}
+  .pill-s{margin-top:14px;background:rgba(255,255,255,.22);border-radius:16px;padding:12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+  .ai .lockup{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 2px}
+  .ai .lk-ryze{height:15px}
+  .ai .lk-ai{font-weight:800;font-size:17px;background:linear-gradient(90deg,#ff7ce5,#8a7bff,#00ffd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ai .big{font-size:30px;font-weight:700;color:var(--mint);text-align:center;line-height:1;margin-top:6px}
+  .ai .sub{font-size:12px;color:#d9c7f5;text-align:center;margin-top:2px}
+  .ai .try{margin:14px auto 0;display:block;background:transparent;border:1px solid var(--purple-l);color:#fff;font-family:inherit;font-weight:600;border-radius:20px;padding:9px 0;width:100%;font-size:12.5px;box-shadow:0 0 14px -4px var(--purple)}
+  .chip{position:absolute;background:#fff;border-radius:9px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#111;box-shadow:0 3px 8px rgba(0,0,0,.4);text-align:center;line-height:1.05}
+  .chip.dk{background:#111;color:#fff;border:1px solid #333}
+
+  /* Shikho entry card on RYZE home */
+  .shikho-entry{display:flex;align-items:center;gap:14px;border-radius:20px;padding:18px;margin-bottom:22px;cursor:pointer;
+    background:linear-gradient(135deg,#102a24 0%,#161033 55%,#1b0b2e 100%);border:1.5px solid var(--mint);
+    box-shadow:0 0 26px -10px rgba(0,255,178,.4)}
+  .shikho-entry .se-l{flex:1}
+  .se-brand{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .se-brand .shikho{font-size:19px}
+  .se-brand .nb{background:var(--mint);color:#062; font-size:9px;font-weight:800;border-radius:6px;padding:2px 7px;letter-spacing:.5px}
+  .shikho-entry h3{margin:0 0 3px;font-size:18px;font-weight:700}
+  .shikho-entry p{margin:0 0 10px;font-size:12.5px;color:var(--tx2)}
+  .shikho-entry .se-cta{color:var(--mint);font-weight:700;font-size:14px}
+  .shikho-entry .se-ic{width:62px;height:62px;border-radius:16px;background:rgba(0,255,178,.1);display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 auto}
+
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+  .sec-head h2{margin:0;font-size:20px;font-weight:700}
+  .sec-head a{color:var(--purple-l);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+  .sec-head .arr{width:34px;height:34px;border-radius:50%;background:#19191e;display:flex;align-items:center;justify-content:center}
+
+  .packs{display:flex;gap:12px;overflow-x:auto;padding:2px 0 8px 16px;margin:0 -16px 22px;scrollbar-width:none}
+  .packs::-webkit-scrollbar{display:none}
+  .pack{flex:0 0 78%;border-radius:22px;overflow:hidden;background:var(--grad-pack);box-shadow:0 14px 30px -16px rgba(148,19,241,.7)}
+  .pack.sm{flex:0 0 11%;opacity:.9}
+  .pack .top{padding:18px 18px 22px}
+  .pack .ttl{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700}
+  .pack .ai-tag{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
+  .pack .flame{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px}
+  .pack .specs{display:flex;gap:28px;margin-top:18px}
+  .pack .spec .n{font-size:26px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .pack .spec .u{font-size:15px;opacity:.9}
+  .pack .foot{background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+  .pack .foot .price{font-size:24px;font-weight:700;text-align:right}
+  .pack .foot .days{font-size:13px;opacity:.9;text-align:right}
+  .dots{display:flex;gap:6px;justify-content:center;margin:2px 0 20px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:#3a3a42}
+  .dots i.on{background:#fff;width:9px;height:9px}
+  .promo{border-radius:24px;background:linear-gradient(150deg,#3a0f66 0%,#1a0a30 60%,#120a22 100%);padding:22px 18px;position:relative;overflow:hidden;min-height:200px;margin-bottom:12px}
+  .promo .big{font-size:42px;font-weight:700;color:var(--mint);line-height:.95}
+  .promo .pm{font-size:24px;font-weight:700;color:var(--mint);margin-bottom:14px}
+  .promo .ln{display:flex;gap:10px;align-items:center;margin:10px 0 4px}
+  .promo .ln .ic{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+  .promo .ln p{margin:0;font-size:17px;font-weight:600;line-height:1.2}
+  .promo .now{margin-top:14px;background:#fff;color:#111;border:none;font-family:inherit;font-weight:700;border-radius:20px;padding:10px 26px;font-size:14px}
+  .support{position:absolute;right:16px;bottom:94px;width:60px;height:60px;border-radius:50%;background:conic-gradient(from 180deg,#00ffd0,#9413F1,#ff5fa2,#00ffd0);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px #9413F1;z-index:30}
+  .support svg{width:28px;height:28px}
+  .seg{display:flex;background:#f2f2f7;border-radius:30px;padding:6px;margin:4px 0 22px}
+  .seg.dark{background:#1b1b20}
+  .seg button{flex:1;border:none;background:transparent;font-family:inherit;font-weight:600;font-size:16px;color:#6b6b73;padding:13px 0;border-radius:24px;cursor:pointer}
+  .seg.dark button{color:#8e8e99}
+  .seg button.on{background:#000;color:#fff}
+  .seg.dark button.on{background:var(--purple);color:#fff}
+  .notuser{background:#0d0d10;border-radius:22px;padding:22px;position:relative;overflow:hidden;min-height:150px;margin-bottom:18px}
+  .notuser h3{margin:0 0 16px;font-size:23px;font-weight:600;max-width:62%;line-height:1.15}
+  .notuser .rings{position:absolute;right:-40px;top:-10px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#2a2a30 0 62%,transparent 63%);opacity:.5}
+  .card-lite{background:#f2f2f7;border-radius:22px;padding:20px;color:#111;margin-bottom:22px}
+  .card-lite h3{margin:0;font-size:24px;font-weight:700}
+  .card-lite p{margin:4px 0 16px;color:#555;font-size:15px}
+  .subs{display:flex;gap:14px;justify-content:space-between;margin-bottom:18px}
+  .subs .s{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;text-align:center;line-height:1}
+  .buy-wrap{background:#fff;border-radius:30px}
+  .buy{width:100%;background:none;border:none;border-radius:30px;padding:16px;font-family:inherit;font-weight:700;font-size:18px;background-clip:text;-webkit-background-clip:text;color:transparent;background-image:linear-gradient(90deg,#9413F1,#FE9F45)}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:110px}
+  .empty .circ{width:180px;height:180px;border-radius:50%;background:#141418;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+  .empty p{font-size:18px;font-weight:500}
+
+  /* ===== SHIKHO flow ===== */
+  #entry{background:radial-gradient(130% 70% at 50% 0%,#2a0b4d 0%,#120a24 45%,#000 80%)}
+  .entry-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10px}
+  .cobrand{display:flex;align-items:center;gap:16px;margin-bottom:30px}
+  .cobrand img{height:30px}
+  .cobrand .x{color:var(--tx3);font-size:22px}
+  .glowlogo{width:120px;height:120px;border-radius:34px;background:radial-gradient(circle at 50% 35%,#b06bf2,#4a1182 72%);display:flex;align-items:center;justify-content:center;margin-bottom:26px;box-shadow:0 20px 60px -14px var(--purple)}
+  .glowlogo img{width:76px;height:76px;object-fit:contain}
+  .entry-wrap h1{font-size:28px;margin:0 0 10px;line-height:1.25}
+  .entry-wrap p{color:var(--tx2);font-size:16px;margin:0 0 36px;line-height:1.5;max-width:300px}
+  .entry-foot{padding:0 4px 10px}
+  .entry-foot small{display:block;text-align:center;color:var(--tx3);font-size:12px;margin-top:14px}
+  .reg-logo{height:26px;margin:4px 0 20px}
+  .reg h1{font-size:26px;margin:0 0 8px;line-height:1.2}
+  .reg h1 span{color:var(--purple-l)}
+  .reg .sub{color:var(--tx2);font-size:15px;margin:0 0 26px}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-size:14px;color:var(--tx2);margin-bottom:8px;font-weight:500}
+  .field .inp{width:100%;background:#17171c;border:1px solid var(--line);border-radius:12px;height:52px;padding:0 14px;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+  .field small{color:var(--tx3);font-size:12px;margin-top:6px;display:block}
+  .phead{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+  .phead .badge{width:46px;height:46px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 50% 35%,#b06bf2,#4a1182 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--purple)}
+  .phead .badge img{width:30px;height:30px;object-fit:contain}
+  .phead .who{flex:1}
+  .phead .who .n{font-size:17px;font-weight:700}
+  .phead .who .c{font-size:12.5px;color:var(--tx3)}
+  .phead .partner{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .phead .partner small{font-size:9px;color:var(--tx3)}
+  .phead .partner img{height:15px}
+  .continue{background:var(--grad);border-radius:20px;padding:18px;position:relative;overflow:hidden;margin-bottom:22px}
+  .continue .tag{font-size:12px;font-weight:600;opacity:.9;margin-bottom:6px}
+  .continue h3{margin:0 0 4px;font-size:19px;font-weight:700}
+  .continue p{margin:0 0 14px;font-size:13px;opacity:.9}
+  .continue .bar{height:7px;background:rgba(255,255,255,.25);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .continue .bar i{display:block;height:100%;width:42%;background:#fff;border-radius:10px}
+  .continue .go{background:#fff;color:#111;border:none;font-family:inherit;font-weight:700;border-radius:12px;padding:11px 18px;font-size:14px}
+  .subjects{display:flex;gap:12px;overflow-x:auto;margin:0 -16px 24px;padding:2px 16px 8px;scrollbar-width:none}
+  .subjects::-webkit-scrollbar{display:none}
+  .subj{flex:0 0 116px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer}
+  .subj .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px}
+  .subj .t{font-size:14px;font-weight:600;line-height:1.3}
+  .subj .m{font-size:11.5px;color:var(--tx3);margin-top:3px}
+  .live{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .live .thumb{width:84px;height:60px;border-radius:10px;background:var(--grad-pack);flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center}
+  .live .thumb .dot{position:absolute;top:6px;left:6px;background:#ff3355;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .live .thumb svg{width:26px;height:26px}
+  .live .i{flex:1}
+  .live .i .t{font-size:14.5px;font-weight:600}
+  .live .i .m{font-size:12px;color:var(--tx3);margin-top:4px}
+  .aicard{display:flex;align-items:center;gap:14px;border-radius:18px;padding:16px;margin-bottom:14px;background:linear-gradient(135deg,#241046,#120a24);border:1px solid #39206b;cursor:pointer}
+  .aicard .ic{width:50px;height:50px;border-radius:14px;background:rgba(0,255,178,.12);display:flex;align-items:center;justify-content:center}
+  .aicard .ic svg{width:26px;height:26px}
+  .aicard .t{flex:1}
+  .aicard .t b{font-size:15.5px}
+  .aicard .t p{margin:3px 0 0;font-size:12.5px;color:var(--tx2)}
+  .aicard .go{color:var(--mint)}
+  .ccard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
+  .ccard .banner{height:130px;background:var(--grad-pack);position:relative;display:flex;align-items:flex-end;padding:14px}
+  .ccard .banner .cls{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.35);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600}
+  .ccard .banner h3{margin:0;font-size:21px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .ccard .body{padding:14px}
+  .ccard .feat{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+  .ccard .feat span{font-size:12.5px;color:var(--tx2)}
+  .ccard .buy2{display:flex;align-items:center;justify-content:space-between}
+  .ccard .price{display:flex;align-items:baseline;gap:8px}
+  .ccard .price .now{font-size:22px;font-weight:700}
+  .ccard .price .was{font-size:14px;color:var(--tx3);text-decoration:line-through}
+  .ccard .buy2 button{background:var(--purple);border:none;color:#fff;font-family:inherit;font-weight:700;border-radius:12px;padding:11px 20px;font-size:14px}
+  .d-banner{height:200px;margin:0 -16px 16px;background:var(--grad-pack);position:relative;display:flex;align-items:flex-end;padding:18px}
+  .d-banner .cls{position:absolute;top:14px;left:16px;background:rgba(0,0,0,.35);border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600}
+  .d-banner h1{margin:0;font-size:25px;font-weight:700;max-width:80%}
+  .d-sub{color:var(--tx2);font-size:14px;margin:0 0 20px;line-height:1.5}
+  .inc{list-style:none;padding:0;margin:0 0 22px}
+  .inc li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .inc li .ic{width:34px;height:34px;border-radius:10px;background:#201340;display:flex;align-items:center;justify-content:center;color:var(--purple-l)}
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .phase .h{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+  .phase .m{font-size:12.5px;color:var(--tx3);margin-top:5px}
+  .pricebar{position:absolute;left:0;right:0;bottom:0;background:#0d0d11;border-top:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;gap:14px}
+  .pricebar .p .now{font-size:22px;font-weight:700}
+  .pricebar .p .was{font-size:13px;color:var(--tx3);text-decoration:line-through}
+  .pricebar .btn{flex:1;width:auto;margin:0;padding:15px}
+  .sumcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .sumcard .ord{font-size:12.5px;color:var(--tx3);margin-bottom:12px}
+  .sline{display:flex;justify-content:space-between;font-size:14.5px;padding:8px 0;color:var(--tx2)}
+  .sline.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:14px;color:#fff;font-weight:700;font-size:18px}
+  .sline .disc{color:var(--mint)}
+  .paysel{background:var(--card);border:1px solid var(--purple);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .paysel .lg{width:52px;height:52px;border-radius:12px;background:var(--purple);display:flex;align-items:center;justify-content:center}
+  .paysel .lg img{height:16px}
+  .paysel .t b{font-size:15px}
+  .paysel .t p{margin:2px 0 0;font-size:12.5px;color:var(--tx3)}
+  .paysel .rd{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--purple);display:flex;align-items:center;justify-content:center}
+  .paysel .rd i{width:11px;height:11px;border-radius:50%;background:var(--purple)}
+  #success{align-items:center;justify-content:center;text-align:center;padding:30px}
+  .tick{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#06241d,#071a15);border:2px solid var(--mint);display:flex;align-items:center;justify-content:center;margin-bottom:26px;box-shadow:0 0 50px -10px var(--mint)}
+  .tick svg{width:56px;height:56px}
+  #success h1{font-size:26px;margin:0 0 10px}
+  #success p{color:var(--tx2);font-size:15px;margin:0 0 30px;max-width:290px;line-height:1.5}
+  .ai-hero{text-align:center;padding:40px 10px 24px}
+  .ai-hero .orb{width:90px;height:90px;border-radius:26px;margin:0 auto 18px;background:conic-gradient(from 200deg,#00ffd0,#9413F1,#ff5fa2,#00ffd0);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px -8px var(--purple)}
+  .ai-hero h1{font-size:24px;margin:0 0 6px}
+  .ai-hero p{color:var(--tx2);font-size:14px;margin:0}
+  .prompt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px;display:flex;gap:12px;align-items:center;font-size:14.5px}
+  .prompt .q{width:34px;height:34px;border-radius:10px;background:#201340;display:flex;align-items:center;justify-content:center;color:var(--purple-l);flex:0 0 auto}
+  .askbar{position:absolute;left:16px;right:16px;bottom:90px;background:#17171c;border:1px solid var(--line);border-radius:30px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:10px}
+  .askbar input{flex:1;background:none;border:none;color:#fff;font-family:inherit;font-size:15px;outline:none}
+  .askbar input::placeholder{color:var(--tx3)}
+  .askbar .send{width:42px;height:42px;border-radius:50%;background:var(--purple);border:none;display:flex;align-items:center;justify-content:center}
+  .acc-head{margin:0 -16px 0;padding:46px 20px 46px;background:linear-gradient(160deg,#9413F1,#6a0cae 60%,#2a0747);position:relative}
+  .acc-head .row{display:flex;align-items:center;gap:14px}
+  .acc-head .badge{width:66px;height:66px;border-radius:20px;background:radial-gradient(circle at 50% 35%,#c79bf5,#5a1aa0);display:flex;align-items:center;justify-content:center}
+  .acc-head .badge img{width:42px;height:42px;object-fit:contain}
+  .acc-head .n{font-size:22px;font-weight:700}
+  .acc-head .c{font-size:13px;opacity:.85}
+  .grp{margin-top:22px}
+  .grp .lbl{font-size:16px;font-weight:700;margin:0 0 12px}
+  .item{display:flex;align-items:center;gap:16px;padding:16px;background:var(--row);border-radius:14px;margin-bottom:10px}
+  .item .ic{width:24px;display:flex;justify-content:center;color:#fff}
+  .item .t{flex:1;font-size:16px;font-weight:500}
+  .item .ch{color:var(--tx3)}
+
+  /* NAV */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:76px;background:#000;border-top:1px solid #16161a;display:flex;padding:11px 4px 0;z-index:40}
+  .nav button{flex:1;background:none;border:none;color:#9a9aa5;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;position:relative}
+  .nav button.on{color:var(--purple)}
+  .nav svg{width:24px;height:24px}
+  .nav button.on::after{content:"";position:absolute;top:-11px;width:50px;height:4px;border-radius:0 0 8px 8px;background:var(--purple)}
+  .nav.hide{display:none}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="app">
+
+  <!-- ========== RYZE APP HOME (landing) ========== -->
+  <section class="screen active" id="ryzehome">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="topbar">
+      <div class="avatar"><img src="ryze-symbol.png" alt=""></div>
+      <div class="hello">Welcome</div>
+      <button class="join"><span>Join</span><img class="wmimg wm-white" style="height:16px" src="ryze-wordmark.png" alt="RYZE"></button>
+      <button class="circle-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></button>
+    </div>
+    <div class="row2">
+      <div class="tile sim">
+        <img class="wmbig" src="ryze-wordmark.png" alt="RYZE">
+        <h3>Buy Sim<br>Online</h3>
+        <div class="pill-s"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h3"/></svg>Order Now</div>
+      </div>
+      <div class="tile ai">
+        <span class="chip" style="top:14px;left:34px">Gemini</span>
+        <span class="chip dk" style="top:6px;right:16px">Grok</span>
+        <span class="chip" style="top:46px;right:12px">Eleven<br>Labs</span>
+        <span class="chip dk" style="top:76px;left:10px">Open<br>AI</span>
+        <div class="lockup"><img class="lk-ryze" src="ryze-wordmark.png" alt="RYZE"><span class="lk-ai">AI</span></div>
+        <div class="big">25+</div><div class="sub">Premium Models</div>
+        <button class="try">TRY RYZE AI</button>
+      </div>
+    </div>
+
+    <!-- Shikho entry point -->
+    <div class="shikho-entry" onclick="go('entry')">
+      <div class="se-l">
+        <div class="se-brand"><span class="shikho">shikh<b>o</b></span><span class="nb">NEW</span></div>
+        <h3>পড়াশোনা এখন RYZE-তেই</h3>
+        <p>SSC–HSC কোর্স, লাইভ ক্লাস ও শিখো AI</p>
+        <span class="se-cta">শুরু করো →</span>
+      </div>
+      <div class="se-ic">🎓</div>
+    </div>
+
+    <div class="sec-head"><h2>All Available Packs</h2>
+      <span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+    <div class="packs">
+      <div class="pack sm" style="background:linear-gradient(160deg,#6a2bd0,#2a6ca0)"></div>
+      <div class="pack">
+        <div class="top">
+          <div class="ttl">ULTRA
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <span class="ai-tag"><span class="flame">🔥</span>AiPowered</span></div>
+          <div class="specs">
+            <div class="spec"><div class="n"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>100</div><div class="u">GB</div></div>
+            <div class="spec"><div class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>500</div><div class="u">Min</div></div>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="avatar" style="width:34px;height:34px;box-shadow:none;background:linear-gradient(135deg,#e0218a,#9413f1)"><img src="ryze-symbol.png" style="width:20px;height:20px"></div>
+          <div><div class="price">TK 997</div><div class="days">30 Days</div></div>
+        </div>
+      </div>
+      <div class="pack sm" style="background:linear-gradient(160deg,#e0218a,#6a2bd0)"></div>
+    </div>
+
+    <div class="promo">
+      <div class="big">25+</div><div class="pm">Premium Models</div>
+      <div class="ln"><span class="ic"><img src="ryze-symbol.png" style="width:30px;height:30px"></span><p>Chat, Create, Learn.<br>Do More.</p></div>
+      <button class="now">TRY NOW</button>
+    </div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="support"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2v-6h4M4 12v5a2 2 0 0 0 2 2h2v-6H4"/></svg></div>
+  </section>
+
+  <!-- RYZE offers -->
+  <section class="screen" id="ryzeoffers">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="topbar"><div class="avatar"><img src="ryze-symbol.png" alt=""></div><div class="hello">Welcome</div>
+      <button class="join"><span>Join</span><img class="wmimg wm-white" style="height:16px" src="ryze-wordmark.png" alt="RYZE"></button>
+      <button class="circle-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></button></div>
+    <div class="seg"><button class="on">My Pack</button><button>Main Packs</button><button>Booster</button></div>
+    <div class="notuser"><div class="rings"></div><h3>Currently you're not RYZE user</h3>
+      <button class="join"><span>Join</span><img class="wmimg wm-white" style="height:16px" src="ryze-wordmark.png" alt="RYZE"></button></div>
+    <div class="card-lite"><h3>Subscription</h3><p>Buy your favorite subscription</p>
+      <div class="subs">
+        <div class="s" style="background:#e31e26;color:#fff">hoi<br>choi</div>
+        <div class="s">1<br>screen</div>
+        <div class="s" style="background:#0a0a3a;color:#fff">দীপ্ত</div>
+        <div class="s" style="background:#e3002b;color:#fff">BONGO</div>
+        <div class="s" style="color:#0a84ff">true<br>caller</div>
+      </div>
+      <div class="buy-wrap"><button class="buy">Buy subscription</button></div></div>
+  </section>
+
+  <!-- RYZE explore -->
+  <section class="screen" id="ryzeexplore">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="topbar"><button class="circle-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18 9 12l6-6"/></svg></button>
+      <div class="hello">Explore</div>
+      <button class="join"><span>Join</span><img class="wmimg wm-white" style="height:16px" src="ryze-wordmark.png" alt="RYZE"></button>
+      <button class="circle-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></button></div>
+    <div class="seg dark"><button class="on">Entertainment</button><button>Productivity</button></div>
+    <div class="empty"><div class="circ"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#5a5a62" stroke-width="1.3"><path d="M3 13h4l2 3h6l2-3h4"/><path d="M5 13 7 6h10l2 7v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></svg></div><p>No items here yet</p></div>
+  </section>
+
+  <!-- RYZE profile -->
+  <section class="screen" id="ryzeprofile">
+    <div class="status" style="padding-left:20px;padding-right:20px"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="acc-head"><div class="row"><div class="badge"><img src="ryze-symbol.png" alt=""></div><div><div class="n">Welcome</div><div class="c">RYZE user</div></div></div></div>
+    <div class="grp"><p class="lbl">My RYZE App</p>
+      <div class="item"><span class="ic">📱</span><span class="t">SIM Services</span><span class="ch">›</span></div>
+      <div class="item"><span class="ic">✈️</span><span class="t">Roaming</span><span class="ch">›</span></div>
+      <div class="item" onclick="go('entry')"><span class="ic">🎓</span><span class="t">Shikho — Learn</span><span class="ch">›</span></div>
+      <div class="item"><span class="ic">⚙️</span><span class="t">Settings</span><span class="ch">›</span></div>
+    </div>
+  </section>
+
+  <!-- ========== SHIKHO FLOW ========== -->
+  <section class="screen flow center" id="entry">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="entry-wrap">
+      <div class="cobrand"><img class="wm-white" src="ryze-wordmark.png" alt="RYZE"><span class="x">×</span><span class="shikho">shikh<b>o</b></span></div>
+      <div class="glowlogo"><img src="ryze-symbol.png" alt=""></div>
+      <h1>RYZE-এর সাথে এবার<br>শেখাও চলবে 🚀</h1>
+      <p>RYZE অ্যাপ থেকেই শিখোর সেরা কোর্স, লাইভ ক্লাস আর শিখো AI — সব এক জায়গায়।</p>
+    </div>
+    <div class="entry-foot"><button class="btn" onclick="go('reg')">শুরু করো</button>
+      <small>RYZE নাম্বার দিয়ে স্বয়ংক্রিয়ভাবে লগইন হবে</small></div>
+  </section>
+
+  <section class="screen flow" id="reg">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="backbar"><button class="b" onclick="back()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18 9 12l6-6"/></svg></button><h1></h1></div>
+    <div class="reg">
+      <img class="reg-logo" src="ryze-wordmark.png" alt="RYZE">
+      <h1>চলো শিখোতে তোমার<br><span>প্রোফাইল তৈরি করি</span></h1>
+      <p class="sub">কয়েকটি তথ্য দাও, তোমার জন্য শেখাটা সাজিয়ে দেবো</p>
+      <div class="field"><label>শিক্ষার্থীর নাম</label><div class="inp"><span>রাইয়ান আহমেদ</span></div><small>যে পড়বে তার নাম লেখো</small></div>
+      <div class="field"><label>ক্লাস</label><div class="inp"><span>ক্লাস ৯ — বিজ্ঞান</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e8e99" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div></div>
+    </div>
+    <div style="position:absolute;left:16px;right:16px;bottom:20px"><button class="btn" onclick="go('home',true)">প্রোফাইল তৈরি করো</button></div>
+  </section>
+
+  <section class="screen" id="home">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="phead"><div class="badge"><img src="ryze-symbol.png" alt=""></div>
+      <div class="who"><div class="n">হ্যালো, রাইয়ান 👋</div><div class="c">ক্লাস ৯ | বিজ্ঞান</div></div>
+      <div class="partner"><small>powered by</small><img class="wm-white" src="ryze-wordmark.png" alt="RYZE"></div></div>
+    <div class="continue"><div class="tag">চালিয়ে যাও</div><h3>SSC ২০২৫ ফুল কোর্স</h3><p>অধ্যায় ৩ — গতি · ভিডিও ৪/৯</p>
+      <div class="bar"><i></i></div><button class="go" onclick="go('detail')">ক্লাসে ফিরে যাও →</button></div>
+    <div class="sec-head"><h2>বিষয়সমূহ</h2><a onclick="tab('courses')">সব দেখো</a></div>
+    <div class="subjects">
+      <div class="subj" onclick="go('detail')"><div class="ic" style="background:#2a1140">🧪</div><div class="t">রসায়ন</div><div class="m">১২ অধ্যায়</div></div>
+      <div class="subj" onclick="go('detail')"><div class="ic" style="background:#102a24">⚛️</div><div class="t">পদার্থবিজ্ঞান</div><div class="m">১৪ অধ্যায়</div></div>
+      <div class="subj" onclick="go('detail')"><div class="ic" style="background:#2a2410">📐</div><div class="t">গণিত</div><div class="m">১০ অধ্যায়</div></div>
+      <div class="subj" onclick="go('detail')"><div class="ic" style="background:#2a1020">🧬</div><div class="t">জীববিজ্ঞান</div><div class="m">১১ অধ্যায়</div></div>
+    </div>
+    <div class="sec-head"><h2>লাইভ ক্লাস</h2><a>রুটিন</a></div>
+    <div class="live"><div class="thumb"><span class="dot">LIVE</span><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="i"><div class="t">পদার্থবিজ্ঞান — নিউটনের সূত্র</div><div class="m">আজ রাত ৮:০০ · মাহমুদ স্যার</div></div></div>
+    <div class="live" style="margin-bottom:22px"><div class="thumb" style="background:linear-gradient(135deg,#6a2bd0,#327598)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>
+      <div class="i"><div class="t">রসায়ন — পর্যায় সারণি</div><div class="m">আগামীকাল ৭:৩০ · নুসরাত ম্যাম</div></div></div>
+    <div class="aicard" onclick="tab('ai')"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00FFB2" stroke-width="1.6"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="10" cy="11" r="1" fill="#00FFB2"/><circle cx="14" cy="11" r="1" fill="#00FFB2"/></svg></div>
+      <div class="t"><b>শিখো AI</b><p>যেকোনো প্রশ্ন করো, সাথে সাথে উত্তর পাও</p></div>
+      <span class="go"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00FFB2" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span></div>
+  </section>
+
+  <section class="screen" id="courses">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="phead"><div class="who"><div class="n" style="font-size:22px">কোর্সসমূহ</div></div>
+      <div class="partner"><small>powered by</small><img class="wm-white" src="ryze-wordmark.png" alt="RYZE"></div></div>
+    <div class="ccard"><div class="banner"><span class="cls">ক্লাস ৯–১০</span><h3>SSC ২০২৫ ফুল কোর্স</h3></div>
+      <div class="body"><div class="feat"><span>📚 ৮ বিষয়</span><span>🎥 ৪৫০+ ভিডিও</span><span>🔴 লাইভ ক্লাস</span></div>
+        <div class="buy2"><div class="price"><span class="now">৳ ৩,৫০০</span><span class="was">৳ ৫,০০০</span></div><button onclick="go('detail')">বিস্তারিত</button></div></div></div>
+    <div class="ccard"><div class="banner" style="background:linear-gradient(135deg,#9413F1,#327598)"><span class="cls">ক্লাস ১১–১২</span><h3>HSC ২০২৫ ক্র্যাশ কোর্স</h3></div>
+      <div class="body"><div class="feat"><span>📚 ৬ বিষয়</span><span>🎥 ৩২০+ ভিডিও</span><span>📝 মডেল টেস্ট</span></div>
+        <div class="buy2"><div class="price"><span class="now">৳ ২,৯০০</span><span class="was">৳ ৪,২০০</span></div><button onclick="go('detail')">বিস্তারিত</button></div></div></div>
+    <div class="ccard"><div class="banner" style="background:linear-gradient(135deg,#E0218A,#6a2bd0)"><span class="cls">সব ক্লাস</span><h3>স্পোকেন ইংলিশ</h3></div>
+      <div class="body"><div class="feat"><span>🗣️ ৩০ ক্লাস</span><span>🎓 সার্টিফিকেট</span></div>
+        <div class="buy2"><div class="price"><span class="now">৳ ১,২০০</span></div><button onclick="go('detail')">বিস্তারিত</button></div></div></div>
+  </section>
+
+  <section class="screen flow" id="detail" style="padding-bottom:92px">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="backbar"><button class="b" onclick="back()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18 9 12l6-6"/></svg></button><h1>কোর্সের বিস্তারিত</h1></div>
+    <div class="d-banner"><span class="cls">ক্লাস ৯–১০</span><h1>SSC ২০২৫ ফুল কোর্স</h1></div>
+    <p class="d-sub">৮টি বিষয়ের সম্পূর্ণ সিলেবাস, ৪৫০+ রেকর্ডেড ভিডিও, সাপ্তাহিক লাইভ ক্লাস ও শিখো AI সাপোর্ট — এক কোর্সেই।</p>
+    <h2 style="font-size:19px;margin:0 0 12px">এই কোর্সে যা পাবে</h2>
+    <ul class="inc">
+      <li><span class="ic">🎥</span>৪৫০+ রেকর্ডেড ভিডিও ক্লাস</li>
+      <li><span class="ic">🔴</span>সপ্তাহে ৫টি লাইভ ক্লাস</li>
+      <li><span class="ic">📝</span>অধ্যায়ভিত্তিক পরীক্ষা ও সমাধান</li>
+      <li><span class="ic">🤖</span>২৪/৭ শিখো AI সাপোর্ট</li>
+    </ul>
+    <h2 style="font-size:19px;margin:0 0 12px">সিলেবাস</h2>
+    <div class="phase"><div class="h"><span>ধাপ ১ — ভিত্তি</span><span>৮ সপ্তাহ</span></div><div class="m">গণিত, পদার্থ ও রসায়নের মৌলিক অধ্যায়</div></div>
+    <div class="phase"><div class="h"><span>ধাপ ২ — অগ্রগতি</span><span>১০ সপ্তাহ</span></div><div class="m">বোর্ড প্রশ্ন ও সৃজনশীল অনুশীলন</div></div>
+    <div class="phase"><div class="h"><span>ধাপ ৩ — ফাইনাল প্রিপ</span><span>৬ সপ্তাহ</span></div><div class="m">মডেল টেস্ট ও রিভিশন</div></div>
+    <div class="pricebar"><div class="p"><div class="now">৳ ৩,৫০০</div><div class="was">৳ ৫,০০০</div></div><button class="btn" onclick="go('checkout')">এনরোল করো</button></div>
+  </section>
+
+  <section class="screen flow" id="checkout" style="padding-bottom:92px">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="backbar"><button class="b" onclick="back()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 18 9 12l6-6"/></svg></button><h1>পেমেন্ট</h1></div>
+    <div class="sumcard"><div class="ord">অর্ডার #SHK-48213 · SSC ২০২৫ ফুল কোর্স</div>
+      <div class="sline"><span>কোর্স ফি</span><span>৳ ৫,০০০</span></div>
+      <div class="sline"><span>ডিসকাউন্ট</span><span class="disc">− ৳ ১,৫০০</span></div>
+      <div class="sline tot"><span>সর্বমোট</span><span>৳ ৩,৫০০</span></div></div>
+    <h2 style="font-size:17px;margin:4px 0 12px">পেমেন্ট মাধ্যম</h2>
+    <div class="paysel"><div class="lg"><img class="wm-white" src="ryze-wordmark.png" alt="RYZE"></div>
+      <div class="t"><b>RYZE Pay</b><p>ব্যালেন্স / মোবাইল রিচার্জ থেকে কাটা হবে</p></div><div class="rd"><i></i></div></div>
+    <div style="position:absolute;left:16px;right:16px;bottom:20px"><button class="btn" onclick="go('success')">৳ ৩,৫০০ পরিশোধ করো</button></div>
+  </section>
+
+  <section class="screen flow center" id="success">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#00FFB2" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1>এনরোলমেন্ট সফল! 🎉</h1>
+    <p>SSC ২০২৫ ফুল কোর্সে তোমার এনরোলমেন্ট সম্পন্ন হয়েছে। এখনই শেখা শুরু করো।</p>
+    <button class="btn" style="max-width:280px" onclick="go('detail')">কোর্সে যাও</button>
+    <button class="btn ghost" style="max-width:280px;margin-top:12px" onclick="go('home',true)">হোমে ফিরে যাও</button>
+  </section>
+
+  <section class="screen" id="ai">
+    <div class="status"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="ai-hero"><div class="orb"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><rect x="5" y="6" width="14" height="13" rx="4"/><path d="M12 3v3M8 2v2M16 2v2"/><circle cx="9.5" cy="12" r="1.3" fill="#fff"/><circle cx="14.5" cy="12" r="1.3" fill="#fff"/></svg></div>
+      <h1>শিখো AI</h1><p>পড়াশোনার যেকোনো প্রশ্ন — বাংলায় উত্তর পাও</p></div>
+    <div class="prompt"><span class="q">⚛️</span>নিউটনের দ্বিতীয় সূত্র সহজ করে বুঝিয়ে দাও</div>
+    <div class="prompt"><span class="q">🧪</span>পর্যায় সারণির গ্রুপ কীভাবে মনে রাখব?</div>
+    <div class="prompt"><span class="q">📐</span>এই অঙ্কটা ধাপে ধাপে সমাধান করো</div>
+    <div class="askbar"><input placeholder="শিখো AI-কে প্রশ্ন করো…" /><button class="send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <section class="screen" id="account">
+    <div class="status" style="padding-left:20px;padding-right:20px"><span>12:53</span><span class="right"><span>❖</span><span>⌃</span><span class="batt">91</span></span></div>
+    <div class="acc-head"><div class="row"><div class="badge"><img src="ryze-symbol.png" alt=""></div><div><div class="n">রাইয়ান আহমেদ</div><div class="c">ক্লাস ৯ · বিজ্ঞান · RYZE ইউজার</div></div></div></div>
+    <div class="grp"><p class="lbl">আমার শেখা</p>
+      <div class="item"><span class="ic">📘</span><span class="t">আমার কোর্স</span><span class="ch">›</span></div>
+      <div class="item"><span class="ic">🧾</span><span class="t">পেমেন্ট হিস্টোরি</span><span class="ch">›</span></div>
+      <div class="item"><span class="ic">🏆</span><span class="t">আমার রেজাল্ট</span><span class="ch">›</span></div></div>
+    <div class="grp"><p class="lbl">সহায়তা</p>
+      <div class="item"><span class="ic">❓</span><span class="t">সাধারণ জিজ্ঞাসা</span><span class="ch">›</span></div>
+      <div class="item"><span class="ic">📄</span><span class="t">শর্তাবলী</span><span class="ch">›</span></div></div>
+  </section>
+
+  <!-- RYZE app nav -->
+  <nav class="nav hide" id="rnav">
+    <button data-s="ryzehome" onclick="tab('ryzehome')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg>Home</button>
+    <button data-s="ryzeoffers" onclick="tab('ryzeoffers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/><path d="M6 18 18 6"/><circle cx="12" cy="12" r="9"/></svg>Offers</button>
+    <button data-s="ryzeexplore" onclick="tab('ryzeexplore')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 6-4 2 2-6z"/></svg>Explore</button>
+    <button data-s="ryzeprofile" onclick="tab('ryzeprofile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>Profile</button>
+  </nav>
+
+  <!-- Shikho nav -->
+  <nav class="nav hide" id="nav">
+    <button data-s="home" onclick="tab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg>হোম</button>
+    <button data-s="courses" onclick="tab('courses')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H4z"/><path d="M4 9h16M9 17v3M15 17v3"/></svg>কোর্স</button>
+    <button data-s="ai" onclick="tab('ai')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01"/></svg>শিখো AI</button>
+    <button data-s="account" onclick="tab('account')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>প্রোফাইল</button>
+  </nav>
+</div>
+
+<aside class="spec" id="spec"></aside>
+</div>
+
+<script>
+  const all = document.querySelectorAll('.screen');
+  const rnav = document.getElementById('rnav');
+  const nav = document.getElementById('nav');
+  const specEl = document.getElementById('spec');
+  const RTABS = ['ryzehome','ryzeoffers','ryzeexplore','ryzeprofile'];
+  const TABS  = ['home','courses','ai','account'];
+  let history = ['ryzehome'];
+
+  const SPEC = {
+    ryzehome:{n:'·',t:'RYZE app — entry point',s:'RYZE super-app',
+      trig:'Tap the <b>shikho</b> card ("পড়াশোনা এখন RYZE-তেই") — or Profile → <b>Shikho — Learn</b>.',
+      act:'RYZE opens Shikho as an in-app mini-program (WebView) and mints a short-lived signed handoff token (JWT) for the logged-in MSISDN.',
+      api:[['SDK',"ryze.miniapp.open('shikho')",'Loads the Shikho partner WebView inside RYZE'],
+           ['GET','/partner/ryze/launch?token=&lt;jwt&gt;','Deep-link entry carrying the signed identity']],
+      bk:'Same shape as the bKash mini-program launch (<b>bkmp.js</b> SDK + deep-link). Only the SDK + partner id change.'},
+    entry:{n:'1',t:'SSO handoff',s:'Shikho · partner=ryze',
+      trig:'Auto on open / tap <b>"শুরু করো"</b>.',
+      act:'Shikho verifies the RYZE JWT (phone · user id · exp), exchanges it for a Shikho session, and sets the <b>partner=ryze</b> cookie that drives the RYZE theme. No password, no OTP.',
+      api:[['POST','/api/ryze/exchange','{ token } → sets *_token, *_phone, *_user_id + partner=ryze cookies'],
+           ['GET','/graphql · ListNotificationOwn','Session sanity check']],
+      bk:'1:1 with <b>/api/bkash/exchange</b> + resolveBkashEntry in the repo — RYZE number = identity, exactly like the bKash flow.'},
+    reg:{n:'2',t:'First-time profile',s:'Shikho',
+      trig:'New users only → <b>"প্রোফাইল তৈরি করো"</b>.',
+      act:'Collect name + class/group and save the student profile. Returning users skip this screen (guard).',
+      api:[['POST','/graphql · saveStudentProfile','{ name, classCode, group }']],
+      bk:'Mirrors <b>BkashRegistrationForm</b> + registrationGuard (shown once).'},
+    home:{n:'3',t:'Learner home',s:'Shikho · RYZE theme',
+      trig:'After profile, or bottom-nav <b>হোম</b>.',
+      act:'Load enrolled programs, continue-learning, live routine and pricing.',
+      api:[['GET','/graphql · getEnrolledPrograms','Continue card + my subjects'],
+           ['GET','/graphql · getPricing','Active-phase price per program'],
+           ['GET','/graphql · getRoutine','Live / upcoming classes']],
+      bk:'Identical student APIs to the bKash journey — only the theme (partner cookie) differs.'},
+    courses:{n:'3',t:'Course catalog',s:'Shikho',
+      trig:'Bottom-nav <b>কোর্স</b> / "সব দেখো".',
+      act:'List programs available for the student’s class, with price badges.',
+      api:[['GET','/graphql · getPrograms?class=','Catalog + pricing']],
+      bk:'Same catalog endpoint as the bKash journey.'},
+    detail:{n:'4',t:'Course detail → order',s:'Shikho',
+      trig:'Tap a course / <b>"এনরোল করো"</b>.',
+      act:'Load syllabus + active-phase price; "এনরোল করো" creates a pending order.',
+      api:[['GET','/graphql · getProgramDetails/{id}','Phases, contents, price'],
+           ['POST','/graphql · createOrder','{ programId, phaseId } → orderId']],
+      bk:'createOrder feeds the pay screen — same as bKash <b>/pay/[id]</b>.'},
+    checkout:{n:'5',t:'RYZE Pay',s:'RYZE Payment Gateway',
+      trig:'Tap <b>"৳ ৩,৫০০ পরিশোধ করো"</b>.',
+      act:'Initiate payment through the RYZE gateway; charge to RYZE balance / mobile recharge, then poll status. Shikho collects zero direct payment.',
+      api:[['POST','/graphql · initiateRyzePayment','{ orderId, appKey } → paymentID + gateway redirect'],
+           ['GET','/api/ryze/mini-app/order/status','Poll until PAID / FAILED']],
+      bk:'Replaces <b>INITIATE_BKASH_PAYMENT_PUBLIC</b> + bKash pay-by-link; status poll ≙ /api/bkash/mini-app/order/status. bKash / Nagad can still sit inside RYZE as sources.'},
+    success:{n:'6',t:'Enroll + handback',s:'Shikho ↔ RYZE',
+      trig:'Payment success callback from the gateway.',
+      act:'Confirm enrollment, unlock the course, send a confirmation SMS, and return to Shikho home — SSO session still active.',
+      api:[['POST','/graphql · confirmEnrollment','{ orderId } → enrolled'],
+           ['POST','/notify/sms','RYZE sends the "enrolment active" SMS']],
+      bk:'Same post-payment enroll + webhook as bKash; SSO persists across RYZE ↔ Shikho.'},
+    ai:{n:'+',t:'Shikho AI',s:'Shikho AI',
+      trig:'Bottom-nav <b>শিখো AI</b> / home AI card.',
+      act:'Opens the Shikho AI tutor chat — fits RYZE’s "25+ models" AI positioning.',
+      api:[['POST','/ai/ask','{ prompt } → streamed answer']],
+      bk:'New value-add; outside the original bKash scope.'},
+    account:{n:'·',t:'Student account',s:'Shikho',
+      trig:'Bottom-nav <b>প্রোফাইল</b>.',
+      act:'My courses, payment history and results — all tied to the RYZE identity.',
+      api:[['GET','/graphql · getMyCourses','Account + history']],
+      bk:'Same account APIs as the bKash journey.'},
+    ryzeoffers:{n:'·',t:'RYZE app — Offers',s:'RYZE super-app',
+      trig:'RYZE bottom-nav Offers.',
+      act:'Native RYZE telecom screen (packs, subscriptions). The Shikho mini-program is entered from Home or Profile.',
+      api:[],bk:'Outside the partner scope — shown for context.'},
+    ryzeexplore:{n:'·',t:'RYZE app — Explore',s:'RYZE super-app',
+      trig:'RYZE bottom-nav Explore.',
+      act:'Native RYZE discovery screen.',
+      api:[],bk:'Outside the partner scope — shown for context.'},
+    ryzeprofile:{n:'·',t:'RYZE app — Profile',s:'RYZE super-app',
+      trig:'RYZE bottom-nav Profile.',
+      act:'Native RYZE account. Tapping <b>Shikho — Learn</b> is the 2nd entry point into the mini-program.',
+      api:[],bk:'Second launch point for the same SSO handoff.'}
+  };
+
+  function buildSpec(id){
+    const d = SPEC[id] || SPEC.ryzehome;
+    const apis = d.api.length ? ('<div class="sp-block"><div class="lb">🔌 API / endpoint</div>'+
+      d.api.map(a=>`<div class="api"><span class="m ${a[0]}">${a[0]}</span><div class="d"><div class="p">${a[1]}</div><div class="c">${a[2]}</div></div></div>`).join('')+'</div>') : '';
+    specEl.innerHTML =
+      '<div class="shd"><img class="wm-white" src="ryze-wordmark.png" alt="RYZE"><span class="x">×</span><span class="sk">shikh<b>o</b></span></div>'+
+      '<p class="lead">ক্লিক করলে কী হয় ও কোন API কল হয় — the same integration we built for <b>bKash</b>, mapped to RYZE.</p>'+
+      `<div class="sp-step"><span class="num">${d.n}</span><span class="nm">${d.t}</span><span class="sc">${d.s}</span></div>`+
+      `<div class="sp-block"><div class="lb">👆 Trigger</div><div class="tx">${d.trig}</div></div>`+
+      `<div class="sp-block"><div class="lb">⚙️ What happens</div><div class="tx">${d.act}</div></div>`+
+      apis+
+      `<div class="bk"><span class="ic">🔁</span><span class="t"><b>≙ bKash:</b> ${d.bk}</span></div>`+
+      '<div class="hint">👉 Tap through the phone — this panel follows each screen</div>';
+  }
+
+  function render(id){
+    all.forEach(s=>s.classList.toggle('active', s.id===id));
+    rnav.classList.toggle('hide', !RTABS.includes(id));
+    nav.classList.toggle('hide', !TABS.includes(id));
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.s===id));
+    const act = document.querySelector('.screen.active'); if(act) act.scrollTop=0;
+    buildSpec(id);
+  }
+  function go(id, reset){ if(reset) history=['home']; else history.push(id); render(id); }
+  function tab(id){ history=[id]; render(id); }
+  function back(){ history.pop(); render(history[history.length-1]||'ryzehome'); }
+
+  render('ryzehome');
+</script>
+</body>
+</html>
